@@ -11,10 +11,10 @@ class DerivativeComparator:
         return np.sin(x)
     
     def dy(self,x):
-        return -np.cos(x)
+        return np.cos(x)
     
     def df(self,x):
-        return (self.y(x+self.h) -self.y(x-self.h)) / (2*self.h)
+        return (self.y(x+self.h) - self.y(x-self.h)) / (2*self.h)
     
     def plotting(self,x):
         x = self.x

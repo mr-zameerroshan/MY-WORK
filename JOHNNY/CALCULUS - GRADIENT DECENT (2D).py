@@ -19,12 +19,10 @@ Z = X**2 + Y**2 + 3*X*Y
 ax = plt.axes(projection = "3d")
 
 surf = ax.plot_surface(
-
                        X,
                        Y,
                        Z,
                        cmap = "plasma"
-                       
                        )
 
 countr = ax.contour(

@@ -3,36 +3,35 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 from matplotlib.animation import FuncAnimation
 
-x = np.linspace(1,67,100)
+x = np.linspace(-67,67,1000)
 
 def y(x):
-    return np.log(x)
+    return np.square(x)
 
 def dy(x):
-    if x != 0 :
-     return 1 / x
-    else:
-     return 0
+    return 2*x
 
 def gd():
-      neta  = 0.001
+      neta  = 0.1
       gr = np.array([])
       x0 = 65.25
 
-      for _ in range(20):
-       x0 = x0 - neta*y(x0)
-       gr = np.append(gr,x0)
-       return gr
+      while abs(x0) > 0.001:
+        x0 = x0 - neta*dy(x0)
+        gr = np.append(gr,x0)
+      print(gr)
+      return gr
       
-def u_plot():
+def u_plot(frame):
    line, = plt.plot(x,y(x),color = "blue")
-   scatter, = plt.scatter(gd(),y(gd()),color = "red")
+   scatter = plt.scatter(gd()[:frame],y(gd()[:frame]),color = "red")
    return line , scatter
 
 
 udtading = FuncAnimation(
                          plt.gcf(),
                          u_plot,
-                         frames =20
+                         frames = gd().shape[0]
                          )
 
+plt.show()
