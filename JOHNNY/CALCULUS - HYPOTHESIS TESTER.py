@@ -149,4 +149,3 @@ plt.legend()
 plt.tight_layout()
 plt.show()
 
-#CALCULUS - HYPOTHESIS TESTER.py
