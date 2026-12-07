@@ -44,7 +44,7 @@ iter_s = 40
 
 #looping to evaluate and add gradient decent to the list
 for _ in range(40):
-  x0 = x0 - learn_rt*y(x0)
+  x0 = x0 - learn_rt*dy(x0)
   xs = np.append(xs,x0)
 
 #converting list to an np array since a list can't be scaled 
