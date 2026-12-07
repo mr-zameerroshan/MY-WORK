@@ -60,13 +60,6 @@ class eig_vis:
   ax.set_title("EIGEN VECTOR X",fontsize=8)
   ax.set_aspect("equal") 
  
-  
-
-    
-
- 
-  
-
   plt.grid(True,linestyle="--",color = "gray",alpha=.4)
 
   plt.suptitle("MATRIX TRANSFORMATION")

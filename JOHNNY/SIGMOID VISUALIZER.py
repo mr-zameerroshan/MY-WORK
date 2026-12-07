@@ -46,16 +46,16 @@ y_sig_cu = model.predict(x_val)
 
 b0,b1 = model.params
 
-
+from scipy.special import expit
 #tangent or derivatives to the curve
 def curve(x):
-  return 1/(1+(np.exp(-(b0 +b1*x))))
+  return  expit(b0 + b1*x)  #1/(1+(np.exp(-(b0 +b1*x))))
 
 h = 1e-6
 def derivative_o_slope(x):
   return (curve(x+h) - curve(x-h))/(2*h)
 
-xp = np.random.choice(x_val[:,1],size=1,replace=True)
+xp = np.random.choice(x_val_cont)#[:,1],size=1,replace=True)
 yp = curve(xp)
 
 m = derivative_o_slope(xp) 
@@ -63,10 +63,24 @@ m = derivative_o_slope(xp)
 def y_coor_tang(x):
   return m*(x-xp) + yp
 
-
 #finally plotting
-sf = sns.regplot(data=boot_sample,y= "al_ab" ,x = "fr_ab",logistic=True,ci=None)
-tangent = sns.lineplot(x= x_val[:,1],y=y_coor_tang(x_val[:,1]))
 
+# sf = sns.regplot(data=boot_sample,y= "al_ab" ,x = "fr_ab",logistic=True,ci=None)
+# tangent = sns.lineplot(x= x_val[:,1],y=y_coor_tang(x_val[:,1]))
+
+sns.scatterplot(
+    data=boot_sample,
+    y="al_ab",
+    x="fr_ab",
+    ax=ax
+)
+
+sns.lineplot(
+    x=x_val[:, 1],
+    y=y_coor_tang(x_val[:, 1]),
+    ax=ax
+)
+
+ax.plot(x_val_cont, y_sig_cu)
 
 plt.show()

@@ -22,8 +22,8 @@ for c in  coins :
   else:
    UB_ += 1
 
-B = B_ / B_ + UB_
-UB = UB_ /  B_ + UB_
+B  = B_   / (B_ + UB_)
+UB = UB_ /  (B_ + UB_)
 
 #C / T
 flips_ = [0,1]
@@ -40,17 +40,15 @@ b = 0.5
 def Beta(a, b):
  
  #LIKELIHOOD
- def D_gv_C(C,D):
-  return C**a + D**b
+ def likelihood(C,D,a,b):
+  return (C**a)*(D**b)
    
  #POSTERIOR
- def posterior(C,D,pval):
-   pval = (D_gv_C(C,D)*C)/D
+ def posterior(C,D,a,b,pval):
+   pval = (likelihood(C,D,a,b))/D
    return pval
  
  
- 
-
  def cv(data,D,color,lstyl,lb):
   plt.plot(
            data,
@@ -61,14 +59,17 @@ def Beta(a, b):
            )
 
  lines = []
- current_line_1, = plt.plot([],[],color = "\033[91m")
+ current_line_1, = plt.plot([],[],color = "red")
  current_line_2, = plt.plot([],[],color = "#FF7F7F")
   
  def plot():
 
-  #distribution of data as Cist
+  #distribution of data as Hist
   plt.hist(flips)
 
+  a = np.sum(flips == 1)
+  b = np.sum(flips == 0)
+  
   current_line_1.set_data(flips,posterior(UB,flips,a))
   current_line_2.set_data(flips,posterior(B,flips,b))
 
@@ -90,10 +91,51 @@ def Beta(a, b):
 
 upading = FuncAnimation(
                         plt.gcf(),
-                        Beta,
-                        iter = 8
+                        Beta(a,b),
+                        frames = 8
                          )
 
+plt.show()
 
 
-  
+
+
+
+# #====================
+# #synthetic data
+# #====================
+
+# import numpy as np 
+
+# flips = np.random.choice(
+#                         [0,1],
+#                         size = 7,
+#                         replace=True
+#                          )
+# p = np.linspace(0,1,400)
+
+# class beta():
+#     def __init__(self,a,b):
+#         self.a = a
+#         self.b = b
+    
+#     def likelihood(self,T,nh,nt):
+#       return (T**nh)((1-T)**nt)
+
+#     def prior(new_proir):
+#        return new_proir
+
+#     def posterior(self,m,o,mnh,mnt,onh,ont,p):
+#        main =  self.likelihood(m,mnh,mnt)
+#        other = self.likelihood(o,onh,ont)
+#        su = np.sum(main,other)
+#        return (main*p)/su , (other*p)/su
+
+    
+#     def plotting(self,iter):
+#        import matplotlib.pyplot as plt
+#        lines = []
+
+#        po = self.posterior()
+
+#        line, = plt.plot(p,po)

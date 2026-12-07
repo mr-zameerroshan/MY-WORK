@@ -1,82 +1,167 @@
 import numpy as np
 import pandas as pd
 import seaborn as sns
-#import seaborn.objects as so
 import matplotlib.pyplot as plt
+
 from scipy.stats import rankdata
 from matplotlib.ticker import FormatStrFormatter
 
-tips  =  sns.load_dataset("tips").dropna()
+tips = sns.load_dataset("tips").dropna()
 
 tips_fltrd_SS = tips[tips["smoker"] == "Yes"]
 
 tips_fltrd_SN = tips[tips["smoker"] == "No"]
 
+
 def sample(x):
- boot_indices = np.random.choice(len(x),size=len(x),replace=True)
- boot_sample = x.iloc[boot_indices]
- return boot_sample
-print(sample(tips_fltrd_SS["tip"]).shape)
-print(sample(tips_fltrd_SN["tip"]).shape)
-#RANKS
+
+    boot_indices = np.random.choice(
+        len(x),
+        size=len(x),
+        replace=True
+    )
+
+    boot_sample = x.iloc[boot_indices]
+
+    return boot_sample
+
+
+# RANKS
 def ranks(x):
- tips["com_data"] = np.hstack((sample(tips_fltrd_SS["tip"])
-                      ,sample(tips_fltrd_SN["tip"])))
- 
- com_data_ranks = rankdata(sample(tips["com_data"]))
- com_data_ranks_indices = np.unique(com_data_ranks,return_counts=False,return_index=True)
- ranked_SS = tips_fltrd_SS["tip"][com_data_ranks_indices]
- ranked_SN = tips_fltrd_SN["tip"][com_data_ranks_indices]
- 
- if x == "SS":
-   return ranked_SS
- else:
-   return ranked_SN
+
+    com_data = np.hstack((
+        tips_fltrd_SS["tip"],
+        tips_fltrd_SN["tip"]
+    ))
+
+    com_data_ranks = rankdata(com_data)
+
+    ranked_SS = com_data_ranks[:len(tips_fltrd_SS)]
+
+    ranked_SN = com_data_ranks[len(tips_fltrd_SS):]
+
+    if x == "SS":
+        return ranked_SS
+    else:
+        return ranked_SN
+
 
 print(ranks("SS"))
 print(ranks("SN"))
 
-def ci(x,var):
-  ci_posv = np.median(sample(x)) + (1.96*((np.std(x))/(np.sqrt(x.shape[0]))))
-  ci_negv = np.median(sample(x)) - (1.96*((np.std(x))/(np.sqrt(x.shape[0]))))
-  if var == "posv":
-    return ci_posv
-  else:
-    return ci_negv 
 
-def outliers(t,x):
- Q1 =  np.percentile(x,25)
- Q2 =  np.percentile(x,75)
- IQR = Q2 - Q1
- thres = 1.5*IQR
- outlier_low = IQR - thres
- outlier_high = IQR + thres
- 
- if t == "outlier_high":
-     return outlier_high
- else:
-     return outlier_low
+def ci(x):
 
- 
+    boot_medians = []
+
+    for i in range(2000):
+
+        boot_medians.append(
+            np.median(sample(x))
+        )
+
+    ci_negv, ci_posv = np.percentile(
+        boot_medians,
+        [2.5, 97.5]
+    )
+
+    return ci_negv, ci_posv
+
+
+def outliers(t, x):
+
+    Q1 = np.percentile(x, 25)
+    Q2 = np.percentile(x, 75)
+
+    IQR = Q2 - Q1
+
+    thres = 1.5 * IQR
+
+    outlier_low = Q1 - thres
+    outlier_high = Q2 + thres
+
+    if t == "outlier_high":
+        return outlier_high
+    else:
+        return outlier_low
 
 
 ax = plt.axes()
-samples = [sample(tips_fltrd_SS["tip"]),sample(tips_fltrd_SN["tip"])]
-label = ["TIP BY SMOKER","TIP BY NON SMOKER"]
 
-for s,b in zip(samples,label):
- bin_height,bin_edges,_ = ax.hist(x=s,label=b,alpha = .1,edgecolor="black")
- ax.fill_between(x=bin_edges,y1=0,y2=np.append(bin_height,0),step="post",
-                   where=((bin_edges>=outliers("outlier_high",s)) | (bin_edges <= outliers("outlier_low",s)))
-                                                                 ,alpha=.4,label = "outliers".upper())
- ax.fill_between(x=bin_edges,y1=0,y2=np.append(bin_height,0),step="post",
-                   where=((bin_edges <= ci(s,"posv")) | (bin_edges <= ci(s,"negv")))
-                                                                 ,alpha=.2,label = "ci".upper(),color="red")
+samples = [
+    tips_fltrd_SS["tip"],
+    tips_fltrd_SN["tip"]
+]
 
-ax.set_xlabel("TIP GIVEN BY SMOKER VS NON-SMOKER")
-ax.set_ylabel("AMOUNT IN USD $")
+label = [
+    "TIP BY SMOKER",
+    "TIP BY NON SMOKER"
+]
 
-plt.gca().yaxis.set_major_formatter(plt.FormatStrFormatter("$%d"))
+cols = ["tab:blue", "tab:orange"]
+
+bins = np.histogram_bin_edges(
+    tips["tip"],
+    bins=20
+)
+
+
+for s, b, col in zip(samples, label, cols):
+
+    bin_height, bin_edges, _ = ax.hist(
+        x=s,
+        bins=bins,
+        label=b,
+        alpha=0.2,
+        edgecolor="black",
+        color=col
+    )
+
+    # Outlier boundaries
+    lower = outliers("outlier_low", s)
+    upper = outliers("outlier_high", s)
+
+    bin_centers = (
+        bin_edges[:-1] + bin_edges[1:]
+    ) / 2
+
+    mask = (
+        (bin_centers > upper)
+        | (bin_centers < lower)
+    )
+
+    ax.fill_between(
+        x=bin_edges,
+        y1=0,
+        y2=np.append(
+            np.where(mask, bin_height, 0),
+            0
+        ),
+        step="post",
+        alpha=0.4,
+        color=col
+    )
+
+    # Bootstrap confidence interval of median
+    ci_negv, ci_posv = ci(s)
+
+    ax.axvspan(
+        ci_negv,
+        ci_posv,
+        alpha=0.2,
+        color=col,
+        label=f"{b} - MEDIAN CI"
+    )
+
+
+ax.set_xlabel("TIP AMOUNT (USD)")
+
+ax.set_ylabel("FREQUENCY")
+
+ax.xaxis.set_major_formatter(
+    FormatStrFormatter("$%.2f")
+)
+
 plt.legend()
 
 plt.show()
