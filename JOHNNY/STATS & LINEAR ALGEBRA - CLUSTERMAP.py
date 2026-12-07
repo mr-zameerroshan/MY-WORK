@@ -4,107 +4,180 @@ import seaborn as sns
 
 df = sns.load_dataset("diamonds").dropna()
 
-usd = df["price"].sort_values()
+usd = df["price"].sample(n=80).sort_values().to_numpy()
 
-print(df.dtypes)
-class clustermap():
- clusterss = []
- #calculating distance matrix
- def dm():
-  dmi = []
-
-  for i,p in  zip(range(len(usd)),usd):
-      
-       a = np.abs(p[i]-p)
-       dmi.append(a)
-  dmf = np.array(dmi)
-  return dmf
- 
- def minio(self,arr,wh):
-  
-  #fltering out 0 for argmin
-  #condition
-  mask = arr > 0
-
-  #coordinates of masked elements
-  coords = np.argwhere(mask)
-
-  #values after filteraton
-  values = arr[mask]
+# print(df.dtypes)
 
 
-  #index of the min the in masked array i,e.values
-  min_idx_wrt_values = np.argmin(values)
+class clustermap:
 
-  #mapping back to the coordinates of min value w.r.to og array
-  og_arr_min_idx = coords[min_idx_wrt_values]
+    def __init__(self, usd):
+        self.usd = usd
+        self.clusterss = []
+        self.active = list(range(len(usd)))
 
-  if wh == "val":
-   return min_idx_wrt_values
-  
-  elif wh == "coord":
-    return og_arr_min_idx
-  
+    # Calculating distance matrix
+    def dm(self):
+        dmi = []
 
- def unpack_all(self,obj):
-    if isinstance(obj, tuple):
-        for item in obj:
-            yield from self.unpack_all(item)
-    else:
-        yield obj
-  
-#  def unpack_with_index(self,obj, path=()):
-#     if isinstance(obj, (list, tuple)):
-#         for i, item in enumerate(obj):
-#             yield from self.unpack_with_index(item, path + (i,))
-#     else:
-#         yield path, obj
+        for p in self.usd:
+            a = np.abs(p - self.usd)
+            dmi.append(a)
 
- #clustering
- def clusters(self,arr):
-  mlist = clustermap.clusterss
-   # print(og_arr_min_idx)
-  r = self.minio(arr,"coord")[0]
-  c = self.minio(arr,"coord")[1]
+        dmf = np.array(dmi, dtype=float)
 
-  for i in range(arr.shape[1]):
-     arr[r][i] = np.min([arr[r][i],arr[c][i]])
-     if c != (arr.shape[0] - 1) :
-      while (i+c) != (arr.shape - 1):
-       arr[c+i][i] = arr[c+i+1][i]
-  
-  for i in range(len(mlist-1)):
-    o = self.unpack_all(mlist[i])
-    if usd[r] in o:
-      mlist.append((mlist[i],usd[r]))
-    elif usd[c] in o:
-      mlist.append((mlist[i],usd[c]))
-    else:
-      mlist.append((usd[r],usd[c]))
+        return dmf
 
-  # for p,o in list(self.unpack_with_index(obj=mlist)):
-  #   if o == usd[r]:
-  #     mlist.append((mlist[p[0]],usd[r]))     
-  #   elif o == c:
-  #     mlist.append((mlist[p[0]],usd[c]))
-  #   else:
-  #     mlist.append((usd[r],usd[c]))   
-     
- while minio(dm(),"val") != np.max(dm()):
-   clusters(dm())
+    def minio(self, arr, wh):
 
- def ringa(self,iter):
-    mlist = clustermap.clusterss
-    mm_list = np.array([])
-    for i in range(len(mlist-1)):
-     o = self.unpack_all(mlist[i])
-     mm_list = np.append(mm_list,(np.min(o) +0.5,np.max(o)+0.5))
-    return mm_list[iter] 
-     
- def plotting(self,iter):
-   min,max = self.ringa(iter)
-   x = np.linspace(min,max,400)
-   x= np.append(x,x[0])
-   ax,fig = plt.subplot_mosaic(["left"],["right"])
-   ax["left"].scatter(usd,usd)
-   ax["left"].plot(x,x)
+        # Exclude diagonal and lower triangular elements
+        mask = np.triu(
+            np.ones(arr.shape, dtype=bool),
+            k=1
+        )
+
+        # Coordinates of masked elements 
+        coords = np.argwhere(mask)
+
+        # Values after filtration
+        values = arr[mask]
+
+        min_idx_wrt_values = np.argmin(values)
+
+        og_arr_min_idx = coords[min_idx_wrt_values]
+
+        if   wh == "val":
+            return values[min_idx_wrt_values]
+
+        elif wh == "coord":
+            return og_arr_min_idx
+
+    def unpack_all(self, obj):
+
+        if isinstance(obj, tuple):
+            for item in obj:
+                yield from self.unpack_all(item)
+        else:
+            yield obj
+
+    # Clustering
+    def clusters(self, arr):
+
+        mlist = self.clusterss
+
+        r, c = self.minio(arr, "coord")
+
+        # Merge the corresponding clusters
+        merged = (self.active[r], self.active[c])
+
+        mlist.append(merged)
+
+        self.active[r] = merged
+        self.active.pop(c)
+
+        # Single-linkage distance update
+        for i in range(arr.shape[1]):
+
+            arr[r][i] = np.min([
+                arr[r][i],
+                arr[c][i]
+            ])
+
+            arr[i][r] = arr[r][i]
+
+        arr[r][r] = 0
+
+        # Remove merged row and column
+        arr = np.delete(arr, c, axis=0)
+        arr = np.delete(arr, c, axis=1)
+
+        return arr
+
+    def fit(self):
+
+        arr = self.dm()
+
+        self.active = list(range(len(self.usd)))
+        self.clusterss.clear()
+
+        while arr.shape[0] > 1:
+            arr = self.clusters(arr)
+
+    def ringa(self, iter):
+
+        mlist = self.clusterss
+
+        o = list(self.unpack_all(mlist[iter]))
+
+        values = self.usd[o]
+
+        return np.min(values), np.max(values)
+
+    def plotting(self, iter):
+
+     self.ax.clear()
+
+     self.ax.scatter(self.usd, self.usd)
+
+     active = list(range(len(self.usd)))
+
+     # Reconstruct the cluster state at this iteration
+     for r, c in self.clusterss[:iter + 1]:
+
+        active.remove(r)
+        active.remove(c)
+
+        active.append((r, c))
+
+     for cluster in active:
+
+        if isinstance(cluster, tuple):
+
+            o = list(self.unpack_all(cluster))
+
+            values = self.usd[o]
+
+            minimum = np.min(values)
+            maximum = np.max(values)
+
+            center = (minimum + maximum) / 2
+
+            radius = (
+                np.sqrt(2) * (maximum - minimum) / 2
+                + 0.5
+            )
+
+            theta = np.linspace(0, 2 * np.pi, 400)
+
+            x = center + radius * np.cos(theta)
+            y = center + radius * np.sin(theta)
+
+            self.ax.plot(x, y, color="red")
+
+     self.ax.set_xlim(0, np.max(self.usd) * 1.2)
+     self.ax.set_ylim(0, np.max(self.usd) * 1.2)
+
+     self.ax.set_aspect("equal")
+
+     self.ax.set_title(
+        f"Iteration: {iter + 1} | Clusters: {len(active)}"
+     )
+
+
+from matplotlib.animation import FuncAnimation
+
+model = clustermap(usd)
+
+model.fit()
+
+model.fig, model.ax = plt.subplots(figsize=(8, 8))
+
+updating = FuncAnimation(
+    fig=model.fig,
+    func=model.plotting,
+    frames=len(model.clusterss),
+    interval=1000,
+    repeat=False
+)
+
+plt.show()
