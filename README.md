@@ -175,3 +175,21 @@ Python, NumPy, Pandas, Matplotlib, Seaborn, SciPy, scikit-learn and Statsmodels.
 **Roshan** · [GitHub](https://github.com/mr-zameerroshan)
 
 B.Tech Computer Science and Engineering student developing mathematical and computational foundations for research in AI/ML-integrated robotics.
+
+---
+### NOTICE
+
+## Continued Development
+
+MY-WORK represents my initial exploration of the mathematical and computational foundations of machine learning.
+
+Further development continues through two specialized repositories:
+
+| Repository | Focus |
+|---|---|
+| [ONMYOWN](https://github.com/mr-zameerroshan/ONMYOWN) | Independent mathematical implementations, derivations and visualizations |
+| [VIZplus](https://github.com/mr-zameerroshan/VIZplus) | Scientific computing, statistical experimentation and machine learning |
+
+These repositories extend the foundations established in MY-WORK through deeper mathematical exploration and computational experimentation.
+
+---
