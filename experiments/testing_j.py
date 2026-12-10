@@ -135,3 +135,17 @@ print(y)
 # b = n/8
 
 # print(b)
+
+
+cointp = ["B","UB"]
+
+coins = np.random.choice(
+                        cointp,
+                         size = 7,
+                         replace=True
+                         )
+
+
+unq_vals, counts = np.unique(coins, return_counts=True)
+
+
