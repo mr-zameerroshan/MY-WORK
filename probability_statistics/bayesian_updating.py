@@ -10,6 +10,7 @@ class Beta():
  n_hds = 0
  n_tls = 0
  lines = []
+ info_texts = []
 
  def __init__(self):
     pass
@@ -53,6 +54,15 @@ class Beta():
 
     return future_prior
 
+ def text(self, ax, x, y, text, **kwargs):
+    return ax.text(
+        x, y, text,
+        horizontalalignment="center",
+        verticalalignment="bottom",
+        transform=ax.transAxes,
+        **kwargs
+    )
+
  def plotting(self,x,posterior):
 
    self.target = posterior
@@ -62,7 +72,7 @@ class Beta():
        if Beta.lines else posterior.copy()
    )
 
-   cmap = plt.cm.Blues
+   cmap = plt.cm.Greys
 
    self.line, = main_ax.plot(x, self.previous, lw=2)
 
@@ -76,11 +86,19 @@ class Beta():
    colors = (
        np.linspace(0.35, 0.95, len(Beta.lines))
        if len(Beta.lines) > 1 else [0.95]
-   )
+    )
 
    for i, y in enumerate(Beta.lines):
-         y.set_alpha(alphas[i])
-         y.set_color(cmap(colors[i]))
+         if i == len(Beta.lines)-1:
+            y.set_color("red")
+
+         elif i == 0:
+            y.set_color("black")
+            y.set_label("Prior")
+
+         else:
+          y.set_alpha(alphas[i])
+          y.set_color(cmap(colors[i]))
 
    main_ax.set_ylim(
        0,
@@ -93,6 +111,30 @@ class Beta():
    main_ax.set_xlabel("Probability of Heads(p0)")
    main_ax.set_ylabel("Probability Density")
 
+   for artist in Beta.info_texts:
+       artist.remove()
+   Beta.info_texts = []
+
+   Beta.info_texts.append(
+       self.text(
+           main_ax,
+           0.5,
+           1.18,
+           "Bayesian Updating",
+           fontsize=14,
+           fontweight="bold",
+       )
+   )
+   Beta.info_texts.append(
+       self.text(
+           main_ax,
+           0.5,
+           1.08,
+           f"Heads: {Beta.n_hds}  |  Tails: {Beta.n_tls}  |  "
+           f"Posterior updates: {len(Beta.lines)-1}",
+       )
+   )
+   main_ax.legend(handles=[Beta.lines[0], Beta.lines[-1]], labels=["prior","posterior"], loc="upper left", frameon=False)
 
 # C / T
 flips_ = [0,1]
@@ -100,7 +142,7 @@ flips_ = [0,1]
 P0 = np.linspace(0,1,100)
 
 fig, main_ax = plt.subplots()
-fig.subplots_adjust(left=0.25)
+fig.subplots_adjust(left=0.25, top=0.84)
 
 main_ax.set_xlim(0,1)
 
