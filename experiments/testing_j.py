@@ -117,11 +117,11 @@
 # plt.show()
 import numpy as np
 
-n = np.linspace(0,1,15)
+# n = np.linspace(0,1,15)
 
-y = np.log(0.5)
+# y = np.log(0.5)
 
-print(y)
+# print(y)
 
 # import matplotlib.pyplot as plt
 
@@ -137,15 +137,26 @@ print(y)
 # print(b)
 
 
-cointp = ["B","UB"]
+# cointp = ["B","UB"]
 
-coins = np.random.choice(
-                        cointp,
-                         size = 7,
-                         replace=True
-                         )
-
-
-unq_vals, counts = np.unique(coins, return_counts=True)
+# coins = np.random.choice(
+#                         cointp,
+#                          size = 7,
+#                          replace=True
+#                          )
 
 
+# unq_vals, counts = np.unique(coins, return_counts=True)
+
+
+def p(x):
+  Counts = np.unique_counts(x)
+  p = Counts.counts / x.shape[0]
+  return p
+
+x = np.array([1,1,1,0,0,0,0,0,0,0])
+S = np.sort(x)
+mds = []
+for i in range(len(S)-1):
+  mds.append(np.median(S[i:i+2]))  
+print(mds)
